@@ -18,6 +18,31 @@ services:
       timeout: 3s
       retries: 20
 
+  ai:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:5fc51507788384a3ff965ce5a9e970a26e6d2d8a869c10447834c320018f5f2a
+    restart: unless-stopped
+    environment:
+      LLAMA_CACHE: /models
+    volumes:
+      - excel_ai_models:/models
+    command:
+      - --hf-repo
+      - "${USER_DIRECTORY_AI_REPO:-bartowski/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M}"
+      - --alias
+      - excel-analysis
+      - --ctx-size
+      - "16384"
+      - --parallel
+      - "1"
+      - --no-ui
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      start_period: 30m
+      start_interval: 5s
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
   app:
     build:
       context: ..
@@ -46,3 +71,4 @@ services:
 
 volumes:
   directory_data:
+  excel_ai_models:

@@ -12,6 +12,7 @@ WORKDIR /src
 COPY back/UserDirectory.Api.csproj ./
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore
 COPY back/Program.cs ./
+COPY back/Excel*.cs ./
 COPY back/Database/*.cs ./Database/
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish -c Release --no-restore -o /output
 

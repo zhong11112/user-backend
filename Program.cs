@@ -1,5 +1,6 @@
 using Npgsql;
 using UserDirectory.Database;
+using UserDirectory.Excel;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("UserDirectory")
@@ -7,6 +8,8 @@ var connectionString = builder.Configuration.GetConnectionString("UserDirectory"
 
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 builder.Services.AddSingleton<UserStore>();
+builder.Services.AddHttpClient<ExcelAnalysisClient>(client =>
+    client.Timeout = TimeSpan.FromMinutes(4));
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 
@@ -23,5 +26,6 @@ api.MapGet("/users", async (string? name, HttpContext context, UserStore store, 
     context.Response.Headers.CacheControl = "no-store";
     return await store.ListUsers(name, ct);
 });
+api.MapPost("/excel-analysis", ExcelAnalysisEndpoint.Analyze);
 
 app.Run();
