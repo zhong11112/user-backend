@@ -43,11 +43,48 @@ services:
       timeout: 3s
       retries: 5
 
+  browser-proxy:
+    build:
+      context: ./Browser
+      target: proxy
+    restart: unless-stopped
+    networks: [automation, outbound]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(3128, '127.0.0.1').on('connect', () => process.exit(0))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  browser:
+    build:
+      context: ./Browser
+      target: browser
+    init: true
+    restart: unless-stopped
+    networks: [automation]
+    depends_on:
+      browser-proxy:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt:
+      - seccomp=./Browser/seccomp_profile.json
+    mem_limit: 1536m
+    shm_size: 512m
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   app:
     build:
       context: ..
       dockerfile: back/Dockerfile
     restart: unless-stopped
+    networks: [default, automation]
     depends_on:
       db:
         condition: service_healthy
@@ -68,6 +105,11 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+networks:
+  automation:
+    internal: true
+  outbound:
 
 volumes:
   directory_data:

@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS frontend-build
 WORKDIR /ui
 COPY web/package.json web/package-lock.json ./
@@ -12,6 +11,7 @@ WORKDIR /src
 COPY back/UserDirectory.Api.csproj ./
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore
 COPY back/Program.cs ./
+COPY back/BrowserAutomationEndpoint.cs ./
 COPY back/Excel*.cs ./
 COPY back/Database/*.cs ./Database/
 RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish -c Release --no-restore -o /output

@@ -1,0 +1,12 @@
+{
+  "name": "user-directory-browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ipaddr.js": "2.5.0",
+    "playwright": "1.63.0"
+  }
+}
